@@ -45,3 +45,6 @@ next-env.d.ts
 
 # 手元のビルド出力（iCloud の同期対象外）
 /.next.nosync/
+
+# 静止画を作る時の途中の絵
+.stills/

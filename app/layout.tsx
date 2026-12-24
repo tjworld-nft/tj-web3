@@ -1,33 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, JetBrains_Mono } from "next/font/google";
-import { BOOKS, LINKS, SITE_URL } from "./content";
+import { AI_WORKS, BOOKS, FUSION_WORKS, LINKS, SITE_URL } from "./content";
 import "./globals.css";
 
-/*
- * 日本語フォントの方針（表示の速さのため）
- *  - 本文: 端末の日本語ゴシック（ヒラギノ角ゴ / Noto Sans CJK / 游ゴシック）。Webフォントを読まない
- *  - 見出しの明朝: Shippori Mincho B1 を「このサイトで使う字だけ」に絞った woff2（約50KB）を自前で配信
- *    → public/fonts/ と tools/subset-mincho.py
- *  - 英字: JetBrains Mono（計器）と Instrument Serif（斜体のアクセント）
- */
-const mono = JetBrains_Mono({
-    weight: ["400", "500", "700"],
-    subsets: ["latin"],
-    variable: "--font-mono",
-    display: "swap",
-});
-
-const serif = Instrument_Serif({
-    weight: ["400"],
-    style: ["normal", "italic"],
-    subsets: ["latin"],
-    variable: "--font-serif",
-    display: "swap",
-});
-
-const TITLE = "TJ（吉田哲司）｜海にも、AIにも、深く潜る。";
+const TITLE = "TJ（吉田哲司）｜海も、AIも、とびだす。しかけ絵本のポートフォリオ";
 const DESCRIPTION =
-    "PADIコースディレクター × AIクリエイター、TJ（吉田哲司）のポートフォリオ。三浦の海で1,500名以上のダイバーを育て、AIで本・音楽・まんが・アプリ・映像をつくる。水面から深海まで、スクロールで潜るひとつのダイビングとして作りました。";
+    "PADIコースディレクター × AIクリエイター、TJ（吉田哲司）のポートフォリオ。三浦の海で1,500名以上のダイバーを育て、AIで本・音楽・まんが・アプリ・映像をつくる。僕の仕事を、めくると紙が立ち上がる1冊のしかけ絵本にしました。";
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
@@ -66,10 +43,10 @@ export const metadata: Metadata = {
         description: DESCRIPTION,
         images: [
             {
-                url: "/og-dive-2026-09.jpg",
+                url: "/og-popup-2026-12.jpg",
                 width: 1200,
                 height: 630,
-                alt: "海にも、AIにも、深く潜る。— TJ（PADIコースディレクター × AIクリエイター）",
+                alt: "海も、AIも、とびだす。— TJ のしかけ絵本",
                 type: "image/jpeg",
             },
         ],
@@ -78,7 +55,7 @@ export const metadata: Metadata = {
         card: "summary_large_image",
         title: TITLE,
         description: DESCRIPTION,
-        images: ["/og-dive-2026-09.jpg"],
+        images: ["/og-popup-2026-12.jpg"],
     },
     robots: {
         index: true,
@@ -95,18 +72,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-    themeColor: "#0b5f78",
-    colorScheme: "dark",
+    themeColor: "#FFD45E",
+    colorScheme: "light",
 };
 
-/**
- * 最初の描画の前に走る小さなスクリプト。
- *  - JS が動く環境だけ、スクロールで浮かび上がる演出を有効にする
- *  - GPU の海が立ち上がるまでの CSS の空を、三浦の今の時間帯に合わせておく（夜に一瞬だけ昼の空が出ないように）
- */
-const EARLY_SCRIPT = `(function(){var d=document.documentElement;d.classList.add('js');try{var q=new URLSearchParams(location.search).get('time');var h=(new Date().getUTCHours()+9)%24;var s=q==='day'||q==='golden'||q==='night'?q:(h>=19||h<5?'night':h>=16?'golden':'day');d.dataset.sky=s;}catch(e){}})();`;
+const APP_KIND: Record<string, string> = { bluelogbook: "SportsApplication", imameshi: "FoodAndDrinkApplication", "kakurenbo-dive": "GameApplication", ryumyaku: "TravelApplication" };
 
-/** 構造化データ（Person + WebSite + 作品） */
+/** 構造化データ（Person + WebSite + ProfilePage + 作品） */
 const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -117,6 +89,7 @@ const structuredData = {
             alternateName: ["TJ", "ティージェー", "Tetsuji Yoshida"],
             url: SITE_URL,
             image: `${SITE_URL}/brand/tj-portrait.webp`,
+            mainEntityOfPage: { "@id": `${SITE_URL}/#page` },
             jobTitle: ["PADIコースディレクター", "AIクリエイター"],
             description: DESCRIPTION,
             knowsAbout: [
@@ -153,23 +126,26 @@ const structuredData = {
             publisher: { "@id": `${SITE_URL}/#person` },
         },
         {
+            "@type": "ProfilePage",
+            "@id": `${SITE_URL}/#page`,
+            url: SITE_URL,
+            name: TITLE,
+            inLanguage: "ja",
+            isPartOf: { "@id": `${SITE_URL}/#website` },
+            mainEntity: { "@id": `${SITE_URL}/#person` },
+            primaryImageOfPage: `${SITE_URL}/og-popup-2026-12.jpg`,
+        },
+        // App Store のアプリ（どれも無料）。content.ts に足せば、ここにも入る
+        ...[...FUSION_WORKS, ...AI_WORKS].filter((w) => w.kind.startsWith("iOS App")).map((w) => ({
             "@type": "MobileApplication",
-            name: "Blue Logbook",
+            name: w.title,
+            description: w.body,
             operatingSystem: "iOS",
-            applicationCategory: "SportsApplication",
-            url: LINKS.blueLogbook,
+            applicationCategory: APP_KIND[w.id] ?? "LifestyleApplication",
+            url: w.extra?.find((e) => e.label === "App Store")?.href ?? w.href,
             author: { "@id": `${SITE_URL}/#person` },
             offers: { "@type": "Offer", price: "0", priceCurrency: "JPY" },
-        },
-        {
-            "@type": "MobileApplication",
-            name: "いまメシ",
-            operatingSystem: "iOS",
-            applicationCategory: "FoodAndDrinkApplication",
-            url: LINKS.imameshi,
-            author: { "@id": `${SITE_URL}/#person` },
-            offers: { "@type": "Offer", price: "0", priceCurrency: "JPY" },
-        },
+        })),
         {
             "@type": "MusicAlbum",
             name: "魚歌 - UO-UTA -",
@@ -196,18 +172,15 @@ export default function RootLayout({
         <html
             lang="ja"
             suppressHydrationWarning
-            className={`${mono.variable} ${serif.variable}`}
         >
             <head>
                 <link
                     rel="preload"
-                    href="/fonts/shippori-mincho-b1-800-subset.woff2"
+                    href="/fonts/tj-kirigami-v1.woff2"
                     as="font"
                     type="font/woff2"
                     crossOrigin="anonymous"
                 />
-                {/* JS が動く環境だけ、スクロールで浮かび上がる演出を有効にする */}
-                <script dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }} />
                 <script
                     type="application/ld+json"
                     // 構造化データは静的な自前オブジェクトのみを埋め込む
