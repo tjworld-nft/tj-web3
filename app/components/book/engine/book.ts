@@ -18,7 +18,10 @@ export type Spec = { tex: Record<string, Tex>; spreads: Spread[]; cover: { front
 const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 export const rgb = (h: string): V3 => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as V3;
 export const rgbl = (h: string): V3 => rgb(h).map(lin) as V3;
-const mixV = (a: V3, b: V3, t: number): V3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+/** 色を、明るさ・あざやかさ・色あい（OKLCH）に分ける／もどす */
+const gam = (v: number) => clamp(v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+const lch = (c: V3): V3 => { const [r, g, b] = c.map(lin), l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b), A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s; return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(A, B), Math.atan2(B, A)]; };
+const unlch = ([L, C, h]: V3): V3 => { const A = C * Math.cos(h), B = C * Math.sin(h), l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3, m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3, s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3; return [gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), gam(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)]; };
 const easePage = (t: number) => { const s = t * t * (3 - 2 * t); return lerp(s, t, 0.25); };
 const LEAF = 0.016, BOARD = 0.026;
 
@@ -29,14 +32,14 @@ type Rec = { tex: WebGLTexture | null; mask?: Uint8Array; state: 0 | 1 | 2; asp:
 export class Book {
     private g: Paper; private spec: Spec; private T: Record<string, Rec> = {}; private v = new Float32Array(STRIDE * 6 * 900); private n = 0; private B: Batch[] = [];
     pos = 0; target = 0; vel = 0; live: Live = {}; private liveT: Live = {};
-    private px = 0; private py = 0; private pxT = 0; private pyT = 0; private raf = 0; private still = 0; private last = 0; private hits: Hit[] = [];
+    private px = 0; private py = 0; private pxT = 0; private pyT = 0; private raf = 0; still = 0; private last = 0; private hits: Hit[] = [];
     private W = 1; private H = 1; private dpr = 1; private run = false; private vp: M4 | null = null; private eye: V3 = [0, 0, 1]; hover = "";
     /** 本を置く場所。lays があれば見開きごと（layT＝行き先）、なければ layout の1つ */
-    layout = { x: 0, y: 0, fit: 1, fade: [0, 0] as [number, number] }; lays: Lay[] | null = null; private layT: Lay[] = []; frames = 0; N: number; private slow = 0; private scale = 1; onpos?: (p: number) => void; private small: boolean; private tick = 0; private dead = false; samples = 72; ready?: () => void;
+    layout = { x: 0, y: 0, fit: 1, fade: [0, 0] as [number, number] }; lays: Lay[] | null = null; private layT: Lay[] = []; frames = 0; N: number; private slow = 0; private scale = 1; private small: boolean; private tick = 0; private dead = false; samples = 72; wait = false;
 
     constructor(private cv: HTMLCanvasElement, spec: Spec, o: { small: boolean }) {
         this.spec = spec; this.N = spec.spreads.length; this.small = o.small; this.g = new Paper(cv, o.small); for (const sp of spec.spreads) for (const l of sp.layers) if (l.id) this.touchable.add(l.tex); this.need(0); this.need(1);
-        cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.dead = true; this.stop(); });
+        cv.addEventListener("webglcontextlost", () => { this.dead = true; this.stop(); }, { once: true });
     }
 
     // ---- 絵
@@ -63,7 +66,9 @@ export class Book {
     }
     /** 動画などを、コマごとに絵へ写す */
     feed(k: string, src: TexImageSource) { const r = this.T[k]; if (!r || !r.tex) return; r.tex = this.g.texture(src, false, r.tex); this.poke(); }
-    loaded(s: number) { const sp = this.spec.spreads[s - 1]; return (sp ? sp.layers.map((l) => l.tex) : [this.spec.cover.front]).every((k) => this.T[k]?.state === 2); }
+    /** 絵をかき直す（お手紙の文字など） */
+    redraw(k: string, src: TexImageSource) { const r = this.T[k]; if (!r?.tex) return; r.tex = this.g.texture(src, true, r.tex); this.poke(); }
+    loaded(s: number) { const sp = this.spec.spreads[s - 1]; return (sp ? [...sp.layers.map((l) => l.tex), sp.left, sp.right].filter((k): k is string => !!k) : [this.spec.cover.front]).every((k) => this.T[k]?.state === 2); }
 
     // ---- 三角形を書く
     private vert(p: V3, n: V3, u: number, w: number, c: V3, k: number, e: number) { const v = this.v; let i = this.n; if (i + STRIDE > v.length) return; v[i++] = p[0]; v[i++] = p[1]; v[i++] = p[2]; v[i++] = n[0]; v[i++] = n[1]; v[i++] = n[2]; v[i++] = u; v[i++] = w; v[i++] = c[0]; v[i++] = c[1]; v[i++] = c[2]; v[i++] = k; v[i++] = e; this.n = i; }
@@ -130,8 +135,12 @@ export class Book {
     }
     private edgeStack(F: Frame, side: number, c: V3) { this.board(F, side, PW, PD, LEAF * (side > 0 ? 1 : 1), null, c, c); }
 
-    private bgAt(): V3 { const c = (i: number) => rgb(i <= 0 ? this.spec.cover.bg : this.spec.spreads[Math.min(i, this.N) - 1].bg), a = Math.floor(this.pos); const t = easePage(clamp(this.pos - a)); return mixV(mixV(c(a), c(a + 1), t), [1, 0.985, 0.95], Math.sin(Math.PI * t) ** 0.9 * 0.55); } // まん中は、にごらないように白い紙の色を通る
-    bgCss() { const b = this.bgAt(); return `rgb(${b.map((v) => Math.round(v * 255)).join(" ")})`; }
+    /** 机の色。色あいの輪をまわって混ぜる（そのまま混ぜると、途中がにごって灰色になる） */
+    private bgAt(): V3 {
+        const c = (i: number) => lch(rgb(i <= 0 ? this.spec.cover.bg : this.spec.spreads[Math.min(i, this.N) - 1].bg)), a = Math.floor(this.pos), t = easePage(clamp(this.pos - a)), A = c(a); if (t <= 0) return unlch(A);
+        const B = c(a + 1), m = Math.sin(Math.PI * t); let d = B[2] - A[2]; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+        return unlch([lerp(A[0], B[0], t) + m * 0.035, lerp(A[1], B[1], t) * (1 - m * 0.25), A[2] + d * t]);
+    }
 
     private camera(jx = 0, jy = 0) {
         const p = this.pos, a = Math.floor(p), t = easePage(clamp(p - a)), C = (i: number) => (i <= 0 ? { az: -18, el: 52, d: 0.92, ty: 0, x: PW / 2 } : { az: 0, el: 34, d: 1, ty: 0.3, x: 0, ...(this.spec.spreads[Math.min(i, this.N) - 1].cam || {}) });
@@ -155,11 +164,11 @@ export class Book {
 
     private frame = (now: number) => {
         this.raf = 0; if (!this.run || this.dead) return; const dt = Math.min(0.05, (now - this.last) / 1000 || 0.016); this.last = now; let mv = false;
-        const k = 1 - Math.exp(-dt * 9), go = (a: number, b: number, e = 1e-4) => { if (Math.abs(b - a) < e) return b; mv = true; return a + (b - a) * k; };
+        const k = 1 - Math.exp(-dt * (this.grip ? 30 : 9)), go = (a: number, b: number, e = 1e-4) => { if (Math.abs(b - a) < e) return b; mv = true; return a + (b - a) * k; };
         const p0 = this.pos; this.pos = go(this.pos, this.target, 3e-4); this.vel = (this.pos - p0) / dt; this.px = go(this.px, this.pxT, 2e-3); this.py = go(this.py, this.pyT, 2e-3);
         for (const q in this.liveT) this.live[q] = go(this.live[q] ?? 0, this.liveT[q], 1e-3);
-        if (this.lays) this.lays.forEach((l, q) => { const g = this.layT[q]; l.x = go(l.x, g.x, 5e-4); l.y = go(l.y, g.y, 5e-4); l.fit = go(l.fit, g.fit, 5e-4); });
-        if (this.pos !== p0) { this.onpos?.(this.pos); this.need(Math.round(this.pos)); this.need(Math.round(this.pos) + 1); if (this.pos > 1) this.need(Math.round(this.pos) - 1); }
+        if (this.lays && !this.wait) this.lays.forEach((l, q) => { const g = this.layT[q]; l.x = go(l.x, g.x, 5e-4); l.y = go(l.y, g.y, 5e-4); l.fit = go(l.fit, g.fit, 5e-4); });
+        if (this.pos !== p0) { this.need(Math.round(this.pos)); this.need(Math.round(this.pos) + 1); if (this.pos > 1) this.need(Math.round(this.pos) - 1); }
         if (mv) { this.still = 0; } else this.still++;
         this.paint(); this.frames++;
         if (mv || this.still < this.samples) this.kick();
@@ -169,18 +178,26 @@ export class Book {
         if (!acc || this.still === 2) { this.build(); this.g.upload(this.v, this.n); }
         const j = acc ? [((i * 0.754877) % 1) - 0.5, ((i * 0.56984) % 1) - 0.5] : [0, 0]; const { view, proj } = this.camera((j[0] * 2) / W, (j[1] * 2) / H); this.vp = mulM(proj, view);
         const li = this.lights(acc ? i : -1), f = 0.06; const E: V3 = [f, f, f]; for (const l of li) for (let q = 0; q < 3; q++) E[q] += l.c[q] * Math.max(l.d[1], 0); const lt = li.map((l) => ({ ...l, c: [l.c[0] / E[0], l.c[1] / E[1], l.c[2] / E[2]] as V3 })), bg = this.bgAt(), s = Math.round(this.pos), pg = rgbl(s < 1 ? this.spec.cover.cloth : this.spec.spreads[Math.min(s, this.N) - 1].page);
-        this.g.draw(this.B, view, proj, this.eye, lt, [0, 0.25, 0], 1.95, { hard: false, sky: acc ? 2 : 1, mix: acc ? 1 / (i + 5) : 1, page: pg, bg, bgl: bg.map(lin) as V3, fill: [f / E[0], f / E[1], f / E[2]], fade: this.layout.fade });
+        this.g.draw(this.B, view, proj, this.eye, lt, [0, 0.25, 0], 1.95, { sky: acc ? 2 : 1, mix: acc ? 1 / (i + 5) : 1, page: pg, bg, bgl: bg.map(lin) as V3, fill: [f / E[0], f / E[1], f / E[2]], fade: this.layout.fade });
         this.tick++;
     }
 
     kick() { if (!this.raf && this.run && !this.dead) this.raf = requestAnimationFrame(this.frame); }
     poke() { this.still = 0; this.kick(); }
+    /** 描く部品の準備（画面は止まらない）。start の前に待つ */
+    warm() { return this.g.warm(); }
     start() { this.run = true; this.last = performance.now(); this.poke(); }
     stop() { this.run = false; cancelAnimationFrame(this.raf); this.raf = 0; }
     /** 見開きごとの置き場所。jump なら、すぐに */
+    /** 紙をつまんでいる間は、指にすぐ付いてくるように */
+    grip = false;
+    /** ページのはしが、とじ目から x（右いっぱいで1・左いっぱいで-1）にある時の、めくりぐあい 0〜1 */
+    bend(x: number) { const v = Math.acos(clamp(x, -1, 1)) / Math.PI; let a = 0, z = 1; for (let i = 0; i < 24; i++) { const m = (a + z) / 2; if (easePage(m) < v) a = m; else z = m; } return v <= 0 ? 0 : v >= 1 ? 1 : (a + z) / 2; }
+    /** その逆：めくりぐあいから、はしの場所 */
+    edge(t: number) { return Math.cos(Math.PI * easePage(clamp(t, 0, 1))); }
     place(l: Lay[], jump = false) { this.layT = l; if (jump || !this.lays) this.lays = l.map((v) => ({ ...v })); this.kick(); }
     size(w: number, h: number, dpr: number) { this.W = w; this.H = h; this.dpr = dpr; this.poke(); }
-    go(p: number, jump = false) { this.target = clamp(p, 0, this.N); if (jump) { this.pos = this.target; this.need(Math.round(p)); this.need(Math.round(p) + 1); this.onpos?.(this.pos); this.poke(); } else this.kick(); }
+    go(p: number, jump = false) { this.target = clamp(p, 0, this.N); if (jump) { this.pos = this.target; this.need(Math.round(p)); this.need(Math.round(p) + 1); this.poke(); } else this.kick(); }
     look(x: number, y: number) { this.pxT = clamp(x, -1, 1); this.pyT = clamp(y, -1, 1); this.kick(); }
     set(k: string, v: number, jump = false) { this.liveT[k] = v; if (jump) this.live[k] = v; this.poke(); }
     /** 画面の点（-1〜1）にある紙の名前。手前の物を優先 */
@@ -190,7 +207,7 @@ export class Book {
     /** 紙の名前 → 画面の場所（-1〜1） */
     where(id: string): [number, number] | null { const h = this.hits.find((q) => q.id === id); if (!h || !this.vp) return null; const c = mul(add(add(h.q.a, h.q.b), add(h.q.c, h.q.d)), 0.25), p = project(this.vp, c); return [p[0], p[1]]; }
     destroy() { this.dead = true; this.stop(); this.g.gl.getExtension("WEBGL_lose_context")?.loseContext(); }
-    static = async (s: number, n = 160) => { this.go(s, true); for (let i = 0; i < 100 && !this.loaded(s); i++) await new Promise((r) => setTimeout(r, 50)); this.run = false; this.still = 0; for (let i = 0; i < n; i++) { this.still++; this.paint(); } };
+    pose = async (s: number, n = 160) => { this.go(s, true); for (let i = 0; i < 100 && !this.loaded(s); i++) await new Promise((r) => setTimeout(r, 50)); this.run = false; this.still = 0; for (let i = 0; i < n; i++) { this.still++; this.paint(); } };
 }
 const rgbl0 = (v: V3): V3 => v.map(lin) as V3;
 /** 四角の中の位置（逆の双一次） */

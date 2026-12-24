@@ -19,10 +19,10 @@
 
 ## できること・頼めること
 
-- AIを学ぶ: AI学習サロン（Discordで個別サポート）、Vibe Coding講座、ウェビナー、企業・団体向けの研修や講演
+- AIを学ぶ: AI学習サロン（Discordで質問できる）、個別レッスン、ウェビナー、企業・団体向けの研修や講演
 - AIでつくってもらう: Webサイト・LP、アプリ、音楽、まんが、映像（PV・ショート・解説動画）、LINEスタンプ、AIチャットボットなど業務へのAI導入の支援
 - 海で教わる: 体験ダイビング、PADIライセンス（オープンウォーター〜アドバンス）、ブランク明けのリフレッシュ、ダイブマスター・インストラクターのプロ養成（三浦 海の学校）
-- 話せるテーマの例: Claude Code入門 ／ Codex入門 ／ Vibe Coding入門 ／ Antigravity入門 ／ Google Opal入門 ／ AIでHP・LP・音楽・漫画・絵本・LINEスタンプを作る ／ ChatGPTs・Gems ／ NFT名刺 ／ AI初心者の一歩目
+- 話せるテーマの例: Claude Code入門 ／ Codex入門 ／ Vibe Coding入門 ／ Antigravity入門 ／ AIでHP・LP・音楽・漫画・絵本・LINEスタンプを作る ／ ChatGPTs・Gems ／ NFT名刺 ／ AI初心者の一歩目
 
 ## 主な作品
 

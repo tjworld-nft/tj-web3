@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { BOOKS, LINKS, SITE_URL } from "./content";
+import { AI_WORKS, BOOKS, FUSION_WORKS, LINKS, SITE_URL } from "./content";
 import "./globals.css";
 
 const TITLE = "TJ（吉田哲司）｜海も、AIも、とびだす。しかけ絵本のポートフォリオ";
@@ -76,7 +76,9 @@ export const viewport: Viewport = {
     colorScheme: "light",
 };
 
-/** 構造化データ（Person + WebSite + 作品） */
+const APP_KIND: Record<string, string> = { bluelogbook: "SportsApplication", imameshi: "FoodAndDrinkApplication", "kakurenbo-dive": "GameApplication", ryumyaku: "TravelApplication" };
+
+/** 構造化データ（Person + WebSite + ProfilePage + 作品） */
 const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -87,6 +89,7 @@ const structuredData = {
             alternateName: ["TJ", "ティージェー", "Tetsuji Yoshida"],
             url: SITE_URL,
             image: `${SITE_URL}/brand/tj-portrait.webp`,
+            mainEntityOfPage: { "@id": `${SITE_URL}/#page` },
             jobTitle: ["PADIコースディレクター", "AIクリエイター"],
             description: DESCRIPTION,
             knowsAbout: [
@@ -123,23 +126,26 @@ const structuredData = {
             publisher: { "@id": `${SITE_URL}/#person` },
         },
         {
+            "@type": "ProfilePage",
+            "@id": `${SITE_URL}/#page`,
+            url: SITE_URL,
+            name: TITLE,
+            inLanguage: "ja",
+            isPartOf: { "@id": `${SITE_URL}/#website` },
+            mainEntity: { "@id": `${SITE_URL}/#person` },
+            primaryImageOfPage: `${SITE_URL}/og-popup-2026-12.jpg`,
+        },
+        // App Store のアプリ（どれも無料）。content.ts に足せば、ここにも入る
+        ...[...FUSION_WORKS, ...AI_WORKS].filter((w) => w.kind.startsWith("iOS App")).map((w) => ({
             "@type": "MobileApplication",
-            name: "Blue Logbook",
+            name: w.title,
+            description: w.body,
             operatingSystem: "iOS",
-            applicationCategory: "SportsApplication",
-            url: LINKS.blueLogbook,
+            applicationCategory: APP_KIND[w.id] ?? "LifestyleApplication",
+            url: w.extra?.find((e) => e.label === "App Store")?.href ?? w.href,
             author: { "@id": `${SITE_URL}/#person` },
             offers: { "@type": "Offer", price: "0", priceCurrency: "JPY" },
-        },
-        {
-            "@type": "MobileApplication",
-            name: "いまメシ",
-            operatingSystem: "iOS",
-            applicationCategory: "FoodAndDrinkApplication",
-            url: LINKS.imameshi,
-            author: { "@id": `${SITE_URL}/#person` },
-            offers: { "@type": "Offer", price: "0", priceCurrency: "JPY" },
-        },
+        })),
         {
             "@type": "MusicAlbum",
             name: "魚歌 - UO-UTA -",

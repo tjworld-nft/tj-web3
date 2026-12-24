@@ -10,6 +10,15 @@ const nextConfig: NextConfig = {
   // iCloud が .next を「dev 2」のように複製すると、古いCSSが出続ける事故が起きたため。
   // Vercel では従来どおり .next。
   ...(process.env.VERCEL ? {} : { distDir: ".next.nosync" }),
+  // 番号つき（?v=…・ファイル名の v1）の絵と書体は、長くおぼえてもらう。番号なしの絵は1日だけ
+  async headers() {
+    const long = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
+    return [
+      { source: "/book/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      { source: "/book/:path*", has: [{ type: "query", key: "v" }], headers: long },
+      { source: "/fonts/:path*", headers: long },
+    ];
+  },
   images: {
     remotePatterns: [
       {

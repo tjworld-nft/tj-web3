@@ -19,7 +19,7 @@ export const BOOK_ORDER = ["start-diving", "self-diving", "snorkel", "senior-div
 export const ALBUMS = ["ddc", "cs", "uo"] as const;
 
 const FONT = '"TJ Kirigami","Hiragino Kaku Gothic StdN","Hiragino Sans",sans-serif';
-const V = "?v=2026122401";
+export const V = "?v=2026122402"; // 絵の中身を変えたら上げる
 const url = (n: string): Tex => ({ url: `/book/${n}.webp${V}` });
 const hOf = (n: string, w: number) => w / (ASP[n] || 1);
 const PA: Record<string, number> = { plApp: 620 / 110, plNow: 3 };
@@ -139,8 +139,8 @@ export function makeSpec(topics: readonly string[]): Spec {
             f("st-11", -1, 0.36, 0.36, 0.34, { yaw: 6, id: "st", dy: pop("st") }), f("st-10", -1, 0.86, 0.42, 0.34, { yaw: 12, id: "st2", dy: pop("st2") }),
         ] },
         { ...COLORS[8], left: "letterL", right: "letterR", cam: { el: 34, ty: 0.36 }, layers: [
-            v("letter", -0.3, 97, 1.75, { id: "line" }), f("clara-hello", -1, 0.62, 0.34, 0.66, { yaw: 6, id: "clara", dy: pop("clara") }), f("st-06", 1, 0.95, 0.3, 0.36, { yaw: -8, id: "st", dy: pop("st") }),
-            { t: "decal", tex: "qr", side: 1, x: 0.45, z: 0.42, w: 0.4, h: 0.4, lift: 0.007, id: "line" },
+            v("letter", -0.3, 97, 1.75, { id: "line" }), f("clara-hello", -1, 0.62, 0.34, 0.66, { yaw: 6, id: "clara", dy: pop("clara") }), f("st-06", 1, 1.04, 0.52, 0.34, { yaw: -8, id: "st", dy: pop("st") }),
+            f("qr", 1, 0.5, 0.4, 0.66, { yaw: -3, id: "line" }),
         ] },
     ];
     return { tex, spreads: sprd, cover: { front: "cover", back: "cover", cloth: "#FF5A5F", bg: COLORS[0].bg, inside: "inside" } };

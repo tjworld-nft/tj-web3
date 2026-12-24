@@ -1,5 +1,7 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+
+export const viewport: Viewport = { themeColor: "#C9BBF4" };
 
 export const metadata: Metadata = { title: "ページが見つかりません", robots: { index: false, follow: true } };
 

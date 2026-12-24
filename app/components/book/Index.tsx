@@ -8,7 +8,7 @@ const Row = ({ w }: { w: Work }) => (
     <li className="ix">
         <details>
             <summary><span className="ix__t">{w.title}</span><span className="ix__d" aria-hidden="true" /><span className="ix__p">{PAGE[w.id] * 2}</span></summary>
-            <div className="ix__b"><p>{w.body}</p><p className="ix__l"><A href={w.href}>{w.linkLabel}</A>{w.extra?.map((e) => <A key={e.href} href={e.href}>{e.label}</A>)}<a href={"#" + ANCHOR[PAGE[w.id]]}>このページへ</a></p><p className="ix__m">{w.date}・{w.buddy.join("・")}</p></div>
+            <div className="ix__b"><img src={w.image} alt={w.imageAlt} loading="lazy" style={{ aspectRatio: (w.ratio || "8 / 5").replace(/ /g, "") }} /><p>{w.body}</p><p className="ix__l"><A href={w.href}>{w.linkLabel}</A>{w.extra?.map((e) => <A key={e.href} href={e.href}>{e.label}</A>)}<a href={"#" + ANCHOR[PAGE[w.id]]}>このページへ</a></p><p className="ix__m">{w.date}・{w.buddy.join("・")}</p></div>
         </details>
     </li>
 );
@@ -33,6 +33,7 @@ export default function Index() {
                     </div>
                 </div>
             </div>
+            <p className="colo">この絵本は、紙の折れ方を計算して、あなたの画面の中で立ち上げています。動画ではありません。</p>
             <footer className="foot">
                 <p className="foot__l"><A href={LINKS.marine}>三浦 海の学校</A><A href={LINKS.aquabit}>AquaBit LAB</A><A href={LINKS.music}>TJ Music</A><a href="/privacy-policy">プライバシーポリシー</a><a href="/tokushoho">特定商取引法</a><a href="/terms">利用規約</a></p>
                 <p>© {new Date().getFullYear()} TJ / AquaBit LAB</p>

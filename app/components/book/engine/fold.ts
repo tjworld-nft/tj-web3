@@ -28,10 +28,10 @@ export function vfold(L: Frame, R: Frame, z: number, al: number, wl: number, wr:
     let b: V3 = add(L.n, R.n); b = Math.hypot(b[0], b[1]) < 1e-3 ? L.n : norm(b);
     const ch = Math.cos(phi / 2), ca = Math.cos(a), sg = ca > 0 ? 1 : -1, g = Math.atan2(ca * sg, -Math.sin(a) * ch * sg); // 0〜π（上を向くほうの解）
     const c: V3 = norm(add(mul(s, Math.cos(g)), mul(b, Math.sin(g))));
-    const P: V3 = [0, (L.o[1] + R.o[1]) / 2, z];
+    const P: V3 = [(L.o[0] + R.o[0]) / 2, (L.o[1] + R.o[1]) / 2, z];
     const gl = norm(add(mul(s, Math.cos(a)), mul(L.u, Math.sin(a)))), gr = norm(add(mul(s, Math.cos(a)), mul(R.u, Math.sin(a))));
-    const dl = (L.o[1] - R.o[1]) / 2;
-    const p0 = mad(P, c, h0), p1 = mad(P, c, h1), lo: V3 = [0, dl, 0], ro: V3 = [0, -dl, 0];
+    const dx = (L.o[0] - R.o[0]) / 2, dl = (L.o[1] - R.o[1]) / 2; // 表紙や紙の厚みの分
+    const p0 = mad(P, c, h0), p1 = mad(P, c, h1), lo: V3 = [dx, dl, 0], ro: V3 = [-dx, -dl, 0];
     const t = wl / (wl + wr);
     return [
         { a: add(mad(p0, gl, wl), lo), b: p0, c: p1, d: add(mad(p1, gl, wl), lo), u0: 0, u1: t },
