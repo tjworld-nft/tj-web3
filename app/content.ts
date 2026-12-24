@@ -61,8 +61,8 @@ export const CAREER = [
     { year: "1997", title: "オーストラリアでプロダイバーに", depth: 0.08 },
     { year: "1999", title: "PADIインストラクター", depth: 0.2 },
     { year: "2001", title: "PADIコースディレクター", note: "インストラクターを育てる立場へ", depth: 0.34 },
-    { year: "2010s", title: "三浦の海をホームに", note: "城ヶ島・宮川湾", depth: 0.46 },
-    { year: "2020s", title: "AIでつくり、AIを教える", note: "ウェビナー・AquaBit LAB", depth: 0.7 },
+    { year: "2010年代", title: "三浦の海をホームに", note: "城ヶ島・宮川湾", depth: 0.46 },
+    { year: "2020年代", title: "AIでつくり、AIを教える", note: "ウェビナー・AquaBit LAB", depth: 0.7 },
     { year: "2026", title: "アプリ・アルバム・まんが", note: "いま、いちばん深い所", depth: 0.94 },
 ] as const;
 
@@ -254,7 +254,7 @@ export const AI_WORKS: Work[] = [
         title: "仏のたとえ",
         kind: "iOS App",
         date: "2026.11",
-        body: "お経に出てくるたとえ話を、ひとつずつ短く。パーリ語と漢訳のお経の、両方に伝わる話だけを選び、文をさわると原文の一句が出る。影絵の動画つきで、同じ話をSNS「鬼と仏」の朝のコーナーでも。",
+        body: "お経に出てくるたとえ話を、ひとつずつ短く。パーリ語と漢訳のお経の、両方に伝わる話だけを選び、文をさわると原文の一句が出る。影絵の動画つき。",
         image: "/works/hotoke.webp",
         imageAlt: "iOSアプリ「仏のたとえ」の画面3枚。影絵のオープニング、きょうの一話と悩みの言葉、お話の文の原文（パーリ語と漢訳）",
         href: LINKS.hotoke,
