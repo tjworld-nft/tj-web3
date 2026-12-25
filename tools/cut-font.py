@@ -66,4 +66,4 @@ for name in font.getGlyphOrder():
 for rec in font["name"].names:
     if rec.nameID in (1, 3, 4, 16): rec.string = "TJ Kirigami"
     if rec.nameID == 6: rec.string = "TJKirigami-Black"
-out = ROOT / "public/fonts/tj-kirigami-v2.woff2"; subset.save_font(font, str(out), o); print(out.name, out.stat().st_size // 1024, "KB", n, "字")
+out = ROOT / "public/fonts/tj-kirigami-v3.woff2"; subset.save_font(font, str(out), o); print(out.name, out.stat().st_size // 1024, "KB", n, "字")

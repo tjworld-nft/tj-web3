@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { AI_WORKS, BOOKS, FUSION_WORKS, LINKS, TOPICS, type Work } from "../../content";
+import { AI_WORKS, BOOKS, FUSION_WORKS, LINKS, TOPIC_GROUPS, type Work } from "../../content";
 import { APP_ORDER, BOOK_ORDER, COLORS, V } from "./spec";
 import type { Book } from "./engine/book";
 import { rustle, setSound } from "./sound";
@@ -13,7 +13,7 @@ const N = 8;
 const WIDE = "(min-aspect-ratio: 3/2), (min-width: 900px) and (min-aspect-ratio: 21/20)";
 /** 見開きごとの、本と紙の外わく [左, 右, 下, 上]（作業フォルダの box.mjs で測った） */
 const BOX = [[-0.815, 0.981, -1.045, 0.662], [-1.375, 1.37, -0.834, 1.162], [-1.327, 1.324, -0.848, 1.462], [-1.386, 1.382, -0.835, 1.239], [-1.374, 1.369, -0.852, 1.036], [-1.391, 1.387, -0.86, 0.959], [-1.354, 1.349, -0.847, 0.62], [-1.367, 1.362, -0.844, 0.978], [-1.37, 1.365, -0.857, 0.968]];
-type Sel = { app: string; book: string; topic: number };
+type Sel = { app: string; book: string; group: number; topic: number };
 type Stick = { id: string; n: string; x: number; y: number; r: number; w: number };
 
 /** 「｜」の所でだけ折れる文（iPhone の Safari は、言葉の途中で折ってしまう） */
@@ -28,15 +28,17 @@ const Ext = ({ href, children, className = "btn" }: { href: string; children: Re
 
 export default function BookSite({ children }: { children?: ReactNode }) {
     const cv = useRef<HTMLCanvasElement>(null), book = useRef<Book | null>(null), main = useRef<HTMLElement>(null), chips = useRef<HTMLDivElement>(null);
-    const [live, setLive] = useState(false), [cur, setCur] = useState(0), [sel, setSel] = useState<Sel>({ app: "bluelogbook", book: "start-diving", topic: 0 });
+    const [live, setLive] = useState(false), [cur, setCur] = useState(0), [sel, setSel] = useState<Sel>({ app: "bluelogbook", book: "start-diving", group: 0, topic: 0 });
     const [wish, setWish] = useState(-1), [note, setNote] = useState(false), [snd, setSnd] = useState(false), [stk, setStk] = useState<Stick[]>([]), [menu, setMenu] = useState(false), [dive, setDive] = useState(0);
-    const spin = useRef(0), popT = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+    const spin = useRef(0), grp = useRef(0), popT = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
     /** 紙が、ぴょんと上がる */
     const hop = useCallback((id: string) => { const b = book.current; if (!b) return; b.set("p:" + id, 1); clearTimeout(popT.current[id]); popT.current[id] = setTimeout(() => b.set("p:" + id, 0), 420); rustle(0.3); }, []);
     const pickApp = useCallback((id: string) => { setSel((s) => ({ ...s, app: id })); hop("app:" + id); }, [hop]);
     const pickBook = useCallback((id: string) => { setSel((s) => ({ ...s, book: id })); hop("bk:" + id); }, [hop]);
-    const turnWheel = useCallback((to?: number) => { setSel((s) => { const n = TOPICS.length, t = to ?? (s.topic + 1) % n; let d = t - s.topic; if (d > n / 2) d -= n; if (d < -n / 2) d += n; spin.current += d; book.current?.set("wheel", (spin.current / n) * Math.PI * 2); return { ...s, topic: t }; }); rustle(0.25); }, []);
+    const turnWheel = useCallback((to?: number) => { setSel((s) => { const n = TOPIC_GROUPS[s.group].topics.length, t = to ?? (s.topic + 1) % n; let d = t - s.topic; if (d > n / 2) d -= n; if (d < -n / 2) d += n; spin.current += d; book.current?.set("wheel", (spin.current / n) * Math.PI * 2); return { ...s, topic: t }; }); rustle(0.25); }, []);
+    /** 相手をえらぶ：盤の紙を入れかえて、くるっと1回まわす */
+    const pickGroup = useCallback((g: number) => { grp.current = g; spin.current = 0; setSel((s) => ({ ...s, group: g, topic: 0 })); const b = book.current; if (b) import("./spec").then(({ wheel }) => { if (grp.current !== g) return; b.swap("wheel", wheel(TOPIC_GROUPS[g].topics.map((t) => t.title))); b.set("wheel", -Math.PI * 2, true); b.set("wheel", 0); }); rustle(0.3); }, []);
     const sink = useCallback((v: number) => { setDive(v); book.current?.set("dive", v / 100); }, []);
 
     /** 封筒の紙に、文字を書く */
@@ -90,7 +92,7 @@ export default function BookSite({ children }: { children?: ReactNode }) {
                 const [{ Book: B }, { makeSpec }] = await Promise.all([import("./engine/book"), import("./spec")]);
                 await Promise.race([document.fonts.load('900 40px "TJ Kirigami"', "とびだすTJ海紙"), new Promise((r) => setTimeout(r, 2500))]);
                 if (off || !cv.current) return;
-                b = new B(cv.current, makeSpec(TOPICS.map((t) => t.title)), { small: innerWidth < 900 }); book.current = b; (window as unknown as { __book: Book }).__book = b;
+                b = new B(cv.current, makeSpec(TOPIC_GROUPS[grp.current].topics.map((t) => t.title)), { small: innerWidth < 900 }); book.current = b; (window as unknown as { __book: Book }).__book = b;
                 b.set("spin", 0, true); layout(); const p0 = at(); b.go(p0, true); await b.warm(); if (off) return; b.start();
                 // 静止画と同じ場所に置いて、影まで描けてから入れかえる
                 const i0 = Math.round(p0); if (Math.abs(p0 - i0) < 0.01 && b.lays) { b.lays[i0] = { ...same[i0] }; b.wait = true; b.poke(); }
@@ -151,6 +153,7 @@ export default function BookSite({ children }: { children?: ReactNode }) {
     const app = WORKS[sel.app], bk = useMemo(() => BOOKS.find((b) => b.image.includes(`/${sel.book}.`))!, [sel.book]);
     const peel = () => { stk.forEach((s) => book.current?.set("gone:" + s.n, 0, true)); setStk([]); rustle(0.6); };
 
+    const topics = TOPIC_GROUPS[sel.group].topics;
     return (
         <>
             <header className="bar">
@@ -206,9 +209,10 @@ export default function BookSite({ children }: { children?: ReactNode }) {
                 </>)}
                 {sp(7, "make", <>
                     <h2 className="h2"><span>いっしょに、</span><span>つくる。</span></h2>
-                    <p className="lead">{ph("AIの講座と、｜つくる仕事。")}</p>
-                    <div className="card" aria-live="polite"><p className="tag">教えられること {sel.topic + 1}／{TOPICS.length}</p><h3>{TOPICS[sel.topic].title}</h3><p>{ph(TOPICS[sel.topic].can)}</p><button type="button" className="next" onClick={() => turnWheel()}>まわす</button></div>
-                    <div className="row"><Ext href={LINKS.aquabit}>AquaBit LAB</Ext></div>
+                    <p className="lead">{ph("海でも、AIでも、｜はじめての人に教えてきました。")}</p>
+                    <div className="chips" role="group" aria-label="だれ向けかをえらぶ">{TOPIC_GROUPS.map((g, i) => (<button key={g.id} type="button" aria-pressed={sel.group === i} onClick={() => pickGroup(i)}>{g.label}</button>))}</div>
+                    <div className="card" aria-live="polite"><p className="tag">教えられること {sel.topic + 1}／{topics.length}</p><h3>{topics[sel.topic].title}</h3><p>{ph(topics[sel.topic].can)}</p><button type="button" className="next" onClick={() => turnWheel()}>まわす</button></div>
+                    <div className="row">{TOPIC_GROUPS[sel.group].id === "work" ? <Ext href={LINKS.aiService}>AI導入の相談</Ext> : <Ext href={LINKS.aquabit}>AquaBit LAB</Ext>}</div>
                 </>)}
                 {sp(8, "letter", <>
                     <h2 className="h2"><span>お手紙、</span><span>待ってます。</span></h2>

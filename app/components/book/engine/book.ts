@@ -68,6 +68,8 @@ export class Book {
     feed(k: string, src: TexImageSource) { const r = this.T[k]; if (!r || !r.tex) return; r.tex = this.g.texture(src, false, r.tex); this.poke(); }
     /** 絵をかき直す（お手紙の文字など） */
     redraw(k: string, src: TexImageSource) { const r = this.T[k]; if (!r?.tex) return; r.tex = this.g.texture(src, true, r.tex); this.poke(); }
+    /** かき方ごと、入れかえる（教えられることの盤） */
+    swap(k: string, t: Tex) { this.spec.tex[k] = t; if (!this.T[k]?.tex || !t.paint) return; const m = this.small ? 0.7 : 1, c = document.createElement("canvas"); c.width = Math.round((t.w || 512) * m); c.height = Math.round((t.h || 512) * m); const x = c.getContext("2d")!; x.scale(m, m); t.paint(x, t.w || 512, t.h || 512); this.redraw(k, c); }
     loaded(s: number) { const sp = this.spec.spreads[s - 1]; return (sp ? [...sp.layers.map((l) => l.tex), sp.left, sp.right].filter((k): k is string => !!k) : [this.spec.cover.front]).every((k) => this.T[k]?.state === 2); }
 
     // ---- 三角形を書く

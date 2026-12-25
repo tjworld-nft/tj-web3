@@ -102,6 +102,7 @@ const structuredData = {
                 "iOSアプリ開発",
                 "AIショート動画の制作",
                 "AIによる業務の自動化",
+                "小さなお店・個人事業のAI導入",
                 "AIエージェント・AIスキルの設計",
                 "Blender による3D映像",
                 "WebGL / WebGPU",
@@ -180,7 +181,7 @@ export default function RootLayout({
             <head>
                 <link
                     rel="preload"
-                    href="/fonts/tj-kirigami-v2.woff2"
+                    href="/fonts/tj-kirigami-v3.woff2"
                     as="font"
                     type="font/woff2"
                     crossOrigin="anonymous"

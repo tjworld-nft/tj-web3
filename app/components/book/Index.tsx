@@ -1,4 +1,4 @@
-import { AI_WORKS, ASK_AI_PROMPT, ASK_AI_TARGETS, BOOKS, CAREER, FUSION_WORKS, LINKS, STATS, TOPICS, type Work } from "../../content";
+import { AI_WORKS, ASK_AI_PROMPT, ASK_AI_TARGETS, BOOKS, CAREER, FUSION_WORKS, LINKS, STATS, TOPIC_GROUPS, type Work } from "../../content";
 
 const PAGE: Record<string, number> = { "uo-uta": 5, manga: 4, bluelogbook: 3, "umigaku-app": 3, "kakurenbo-dive": 3, "miura-site": 2, pv: 5, winter: 5, aquabit: 7, imameshi: 3, ryumyaku: 3, hotoke: 3, "gyoji-album": 3, "umi-himekuri": 3, "tj-music": 5, "line-stamps": 6, agents: 7, "map-films": 5, kaisuken: 2 };
 const ANCHOR = ["top", "hello", "sea", "apps", "books", "film", "stamps", "make", "letter"];
@@ -24,7 +24,7 @@ export default function Index() {
                     <div><h3>つくった物</h3><ul>{all.map((w) => <Row key={w.id} w={w} />)}</ul></div>
                     <div>
                         <h3>本</h3><ul className="bks">{BOOKS.map((b) => <li key={b.link}><A href={b.link}><img src={`/book/bk-${b.image.split("/").pop()!.replace(".png", "")}.webp`} alt={b.title} loading="lazy" width="120" height="180" /></A></li>)}</ul>
-                        <h3>教えられること</h3><ul className="tps">{TOPICS.map((t) => <li key={t.title}><b>{t.title}</b><span>{t.can.replace(/｜/g, "")}</span></li>)}</ul>
+                        <h3>教えられること</h3>{TOPIC_GROUPS.map((g) => <details className="tpg" key={g.id} open={g.id === "first"}><summary><span className="ix__t">{g.label}</span><span className="ix__d" aria-hidden="true" /><span className="ix__p">{g.topics.length}</span></summary><ul className="tps">{g.topics.map((t) => <li key={t.title}><b>{t.title}</b><span>{t.can.replace(/｜/g, "")}</span></li>)}</ul></details>)}
                     </div>
                     <div>
                         <h3>これまで</h3><ol className="car">{CAREER.map((c) => <li key={c.year}><b>{c.year}</b>{c.title}</li>)}</ol>

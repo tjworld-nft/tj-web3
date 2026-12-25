@@ -19,7 +19,7 @@ export const BOOK_ORDER = ["start-diving", "self-diving", "snorkel", "senior-div
 export const ALBUMS = ["ddc", "cs", "uo"] as const;
 
 const FONT = '"TJ Kirigami","Hiragino Kaku Gothic StdN","Hiragino Sans",sans-serif';
-export const V = "?v=2026122501"; // 絵の中身を変えたら上げる
+export const V = "?v=2026122502"; // 絵の中身を変えたら上げる
 const url = (n: string): Tex => ({ url: `/book/${n}.webp${V}` });
 const hOf = (n: string, w: number) => w / (ASP[n] || 1);
 const PA: Record<string, number> = { plApp: 620 / 110, plNow: 3 };
@@ -53,8 +53,22 @@ const seaWall: Tex = {
 const ruler: Tex = { w: 90, h: 640, paint: (c, w, h) => { c.fillStyle = "#FFF6E3"; c.beginPath(); c.roundRect(2, 2, w - 4, h - 4, 22); c.fill(); c.fillStyle = "#23366B"; c.font = `900 27px ${FONT}`; c.textAlign = "center"; ["0", "5", "10", "15", "20"].forEach((t, i) => { const y = 34 + i * ((h - 70) / 4); c.fillText(t, w / 2 - 10, y + 10); c.fillRect(w - 26, y - 2, 18, 5); }); } };
 const plate = (t: string, bg: string, fg = "#fff", w = 420, h = 110, fs = 56): Tex => ({ w, h, paint: (c) => { c.fillStyle = bg; c.beginPath(); c.roundRect(3, 3, w - 6, h - 6, 20); c.fill(); c.fillStyle = fg; c.font = `900 ${fs}px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(t, w / 2, h / 2 + 4); } });
 const record = (label: string, a: string): Tex => ({ w: 420, h: 420, paint: (c) => { c.fillStyle = "#23366B"; c.beginPath(); c.arc(210, 210, 206, 0, 7); c.fill(); c.strokeStyle = "rgba(255,255,255,.16)"; c.lineWidth = 2; for (let r = 92; r < 200; r += 11) { c.beginPath(); c.arc(210, 210, r, 0, 7); c.stroke(); } c.fillStyle = a; c.beginPath(); c.arc(210, 210, 78, 0, 7); c.fill(); c.fillStyle = "#23366B"; c.font = `900 34px ${FONT}`; c.textAlign = "center"; c.fillText(label, 210, 182); c.fillStyle = "#FFF6E3"; c.beginPath(); c.arc(210, 210, 12, 0, 7); c.fill(); c.beginPath(); c.moveTo(210, 210); c.fillStyle = "rgba(255,255,255,.14)"; c.arc(210, 210, 200, -0.5, -0.15); c.fill(); c.beginPath(); c.moveTo(210, 210); c.arc(210, 210, 200, 2.64, 2.99); c.fill(); } });
-/** テーマの回転盤 */
-const wheel = (topics: readonly string[]): Tex => ({ w: 1000, h: 1000, paint: (c) => { const n = topics.length, K = ["#FF5A5F", "#FFC93C", "#45C4C0", "#FF9EB5", "#57B66A", "#8ED3F0"]; topics.forEach((t, i) => { const a = (i / n) * Math.PI * 2 - Math.PI / 2, d = Math.PI / n; c.fillStyle = i === n - 1 ? "#FFA25B" : K[i % 6]; c.beginPath(); c.moveTo(500, 500); c.arc(500, 500, 492, a - d, a + d); c.fill(); c.save(); c.translate(500, 500); c.rotate(a); c.fillStyle = "#23366B"; let fs = 34; c.font = `900 ${fs}px ${FONT}`; const m = c.measureText(t).width; if (m > 330) { fs = (34 * 330) / m; c.font = `900 ${fs}px ${FONT}`; } c.textAlign = "right"; c.textBaseline = "middle"; c.fillText(t, 474, 2); c.restore(); }); c.fillStyle = "#FFF6E3"; c.beginPath(); c.arc(500, 500, 118, 0, 7); c.fill(); c.fillStyle = "#FF5A5F"; c.beginPath(); c.arc(500, 500, 34, 0, 7); c.fill(); } });
+/** 盤の題を2行に分ける：助詞のあとで、長さがそろう所 */
+const two = (t: string): string[] => { let b = 0, m = t.length; for (let i = 2; i < t.length - 1; i++) { if (!"のをにとで、・は".includes(t[i - 1]) || "はのをにとでも、・".includes(t[i]) || /[A-Z]・$/.test(t.slice(0, i))) continue; const k = Math.max(i, t.length - i); if (k < m) { m = k; b = i; } } return b && t.length > 8 ? [t.slice(0, b), t.slice(b)] : [t]; };
+/** テーマの回転盤。10こまでは、2行で大きく書く */
+export const wheel = (topics: readonly string[]): Tex => ({
+    w: 1000, h: 1000, paint: (c) => {
+        const n = topics.length, K = ["#FF5A5F", "#FFC93C", "#45C4C0", "#FF9EB5", "#57B66A", "#8ED3F0"], d = Math.PI / n, big = n < 11;
+        topics.forEach((t, i) => {
+            const a = i * d * 2 - Math.PI / 2, L = big ? two(t) : [t], max = big ? 316 : 336, base = big ? (n < 7 ? 58 : 48) : 34;
+            c.fillStyle = i === n - 1 ? "#FFA25B" : K[i % 6]; c.beginPath(); c.moveTo(500, 500); c.arc(500, 500, 492, a - d, a + d); c.fill();
+            c.save(); c.translate(500, 500); c.rotate(a); c.fillStyle = "#23366B"; c.font = `900 ${base}px ${FONT}`;
+            const fs = Math.min(base, (base * max) / Math.max(...L.map((x) => c.measureText(x).width))); c.font = `900 ${fs}px ${FONT}`; c.textAlign = big ? "center" : "right"; c.textBaseline = "middle";
+            L.forEach((x, k) => c.fillText(x, big ? 312 : 474, 2 + (k - (L.length - 1) / 2) * fs * 1.14)); c.restore();
+        });
+        c.fillStyle = "#FFF6E3"; c.beginPath(); c.arc(500, 500, 118, 0, 7); c.fill(); c.fillStyle = "#FF5A5F"; c.beginPath(); c.arc(500, 500, 34, 0, 7); c.fill();
+    },
+});
 const pointer: Tex = { w: 200, h: 200, paint: (c) => { c.fillStyle = "#23366B"; c.beginPath(); c.moveTo(100, 190); c.lineTo(30, 40); c.quadraticCurveTo(100, 0, 170, 40); c.fill(); } };
 const screen = url("film"); // 上映の前に見える1コマ
 

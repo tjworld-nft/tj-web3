@@ -42,6 +42,7 @@ export const LINKS = {
     instructor: "https://miura-diving.com/instructor/",
     seaLife: "https://miura-diving.com/sea-life/",
     lab: "https://aquabit-lab.com/lab",
+    aiService: "https://aquabit-lab.com/ai-service",
     kaisuken: "https://miura-diving.com/kaisuken/",
 } as const;
 
@@ -370,31 +371,74 @@ export const AI_WORKS: Work[] = [
 ];
 
 /**
- * 教えられること（ウェビナー・講座のテーマ）。上から順に「まわす盤」と「さくいん」に出る。
+ * 教えられること（ウェビナー・講座のテーマ）。相手ごとに4つ。「まわす盤」は1つずつ、「さくいん」には全部出る。
  * can は、教えられる中身の一言。｜は折ってよい所（表示されない）。吉田さんが実際にやった事だけを書く。
- * 2026-12-25：吉田さんの言葉（アプリ・ショート動画・自動化）と Codex の見立てで見直し。
+ * 2026-12-25：吉田さんの17こは全部残し、Codex と Claude が別々に出した案から、記録のある22こを足した。
  *   「ChatGPTs・Gems」は、OpenAI のカスタムGPTが 2026-12-11 に終わり、Gems もスキルへ移るので「AIスキルの作り方」に。
- * 増やしたら：書体に無い字を tools/cut-chars.txt に足す／make の静止画を撮り直す／public/llms.txt も直す
+ *   載せない物：税・法律・健康・投資の相談、集客や売上の約束、セキュリティ診断。
+ * 変えたら：書体に無い字を tools/cut-chars.txt に足す／make の静止画を撮り直す／public/llms.txt も直す
  */
-export const TOPICS = [
-    { title: "AIでアプリを作る", can: "考える所から、｜App Store に｜出すまで。" },
-    { title: "AIショート動画の作り方", can: "題、3D、AIの声、｜字幕、予約投稿まで。" },
-    { title: "自動化システムの組み方", can: "お店のくり返しの仕事を、｜AIが回すしくみに。" },
-    { title: "AIスキルの作り方", can: "いつもの仕事のやり方を、｜AIに覚えてもらう。" },
-    { title: "AIチームの組み方", can: "作る係と、確かめる係に、｜分けて働いてもらう。" },
-    { title: "AIで3D映像を作る", can: "Blender と地図のデータで、｜動く絵に。" },
-    { title: "Claude Code 入門", can: "日本語で頼んで、｜作ってもらう。" },
-    { title: "Codex 入門", can: "作る、見直す、調べる。｜もう1人の相棒に。" },
-    { title: "Vibe Coding 入門", can: "作りたい物を、｜言葉で伝えて形に。" },
-    { title: "Antigravity 入門", can: "Google の道具で、｜アプリやサイトを作る。" },
-    { title: "AIでHP・LPを作る", can: "見た目から、｜申し込みの入口まで。" },
-    { title: "AIで音楽を作る", can: "歌詞から、｜配信するまで。" },
-    { title: "AIで漫画を作る", can: "話と絵から、｜動画版まで。" },
-    { title: "AIで絵本を作る", can: "お話から、｜Kindle で出すまで。" },
-    { title: "AIでLINEスタンプを作る", can: "せりふ選びから、｜申請まで。" },
-    { title: "NFT名刺を作る", can: "NFTを、｜名刺のかわりに。" },
-    { title: "AI初心者のための一歩目", can: "何から始めるかを、｜いっしょに決める。" },
-] as const;
+export const TOPIC_GROUPS = [
+    {
+        id: "first", label: "はじめて", who: "まだAIをさわっていない人",
+        topics: [
+            { title: "AI初心者のための一歩目", can: "何から始めるかを、｜いっしょに決める。" },
+            { title: "AIに入れてはいけない物", can: "名前や仕事の秘密を守る、｜線の引き方。" },
+            { title: "AIへの頼み方", can: "ふだんの言葉で、｜思った答えに近づける。" },
+            { title: "スマホで始めるAI", can: "話しかけて、｜写真を見せて、聞いてみる。" },
+            { title: "AIと旅行の計画を立てる", can: "行き先をくらべて、｜しおりにするまで。" },
+            { title: "むずかしい言葉をやさしく", can: "専門の言葉も、｜英語の説明書も。" },
+        ],
+    },
+    {
+        id: "use", label: "もっと使う", who: "少しさわっている人",
+        topics: [
+            { title: "AIの使い分け", can: "ChatGPT、Claude、Gemini を、｜用事でえらぶ。" },
+            { title: "AIの答えの確かめ方", can: "もとの資料を見て、｜まちがいに気づく。" },
+            { title: "AIに自分のことを教える", can: "好みや決まりを、｜次の会話にも残す。" },
+            { title: "AIスキルの作り方", can: "いつものやり方を書いて、｜何度も使えるように。" },
+            { title: "調べて、くらべて、決める", can: "良い点と弱い点を、｜表にして考える。" },
+            { title: "資料とスライドを作る", can: "読む人に合わせて、｜文と図を組み立てる。" },
+            { title: "教材と動画講義を作る", can: "知っていることを、｜人に教えられる形に。" },
+            { title: "AIチームの組み方", can: "作る係と、確かめる係に、｜分けて働いてもらう。" },
+        ],
+    },
+    {
+        id: "make", label: "つくる", who: "作品やアプリを作りたい人",
+        topics: [
+            { title: "AIでアプリを作る", can: "考える所から、｜App Store に｜出すまで。" },
+            { title: "AIショート動画の作り方", can: "題、3D、AIの声、｜字幕、予約投稿まで。" },
+            { title: "AIでゲームを作る", can: "思いつきから、｜遊べる形になるまで。" },
+            { title: "AIで3D映像を作る", can: "Blender と地図のデータで、｜動く絵に。" },
+            { title: "AIキャラクターの育て方", can: "まんが、3D、スタンプで、｜同じ子を動かす。" },
+            { title: "AIで音楽を作る", can: "歌詞から、｜配信するまで。" },
+            { title: "AIで漫画を作る", can: "話と絵から、｜動画版まで。" },
+            { title: "AIで絵本を作る", can: "お話から、｜Kindle で出すまで。" },
+            { title: "AIで本を出す", can: "知っていることを、｜1冊にまとめる。" },
+            { title: "AIでLINEスタンプを作る", can: "せりふ選びから、｜申請まで。" },
+            { title: "Vibe Coding 入門", can: "作りたい物を、｜言葉で伝えて形に。" },
+            { title: "Claude Code 入門", can: "日本語で頼んで、｜作ってもらう。" },
+            { title: "Codex 入門", can: "作る、見直す、調べる。｜もう1人の相棒に。" },
+            { title: "Antigravity 入門", can: "Google の道具で、｜アプリやサイトを作る。" },
+            { title: "NFT名刺を作る", can: "NFTを、｜名刺のかわりに。" },
+        ],
+    },
+    {
+        id: "work", label: "お店・会社", who: "AIを入れたいお店・会社・個人事業の人",
+        topics: [
+            { title: "うちの仕事にAIを入れる", can: "仕事を並べて、｜任せる所を見つける。" },
+            { title: "自動化システムの組み方", can: "お店のくり返しの仕事を、｜AIが回すしくみに。" },
+            { title: "AIでHP・LPを作る", can: "ホームページと、｜申し込みのページを。" },
+            { title: "検索とAIに伝わるサイト", can: "Google にも、ChatGPT にも、｜わかる書き方。" },
+            { title: "公式LINEを使いやすく", can: "あいさつ、メニュー、｜返事の文まで。" },
+            { title: "Googleのお店情報を整える", can: "写真、商品、｜予約の入口を見直す。" },
+            { title: "お店のSNSとブログ", can: "題材さがしから、｜続けるしくみまで。" },
+            { title: "お店のアプリとしくみ", can: "回数券や予約など、｜紙の仕事をスマホに。" },
+            { title: "見積書・提案書・POP", can: "商品のちがいと値段を、｜見やすく。" },
+            { title: "スタッフの手引きを作る", can: "頭の中のコツを、｜手順書に。" },
+        ],
+    },
+];
 
 /** 言葉の海を漂うことば（背景の発光プランクトンになる） */
 export const SEA_WORDS = [
