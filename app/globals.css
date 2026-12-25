@@ -6,7 +6,7 @@
  *  - 見出し：TJ Kirigami（tools/cut-font.py が作る切り文字）。本文：端末のゴシック
  *  - ボタンとカードは、はさみで切った紙（clip-path の、少しだけ曲がった四角）
  */
-@font-face { font-family: "TJ Kirigami"; src: url("/fonts/tj-kirigami-v1.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+@font-face { font-family: "TJ Kirigami"; src: url("/fonts/tj-kirigami-v2.woff2") format("woff2"); font-weight: 900; font-display: swap; }
 @property --desk { syntax: "<color>"; inherits: true; initial-value: #ffd45e; }
 
 :root {
@@ -86,7 +86,7 @@ html:not(.is-live) .only-live, html:not(.is-live) .pull { visibility: hidden; }
 .ix summary { display: flex; align-items: baseline; gap: 8px; min-height: 44px; padding: 7px 0; cursor: pointer; list-style: none; } .ix summary::-webkit-details-marker { display: none; } .ix__t { font-weight: 700; } .ix summary:hover .ix__t { color: #c62f3a; } .ix__d { flex: 1; border-bottom: 3px dotted rgb(35 54 107 / .35); translate: 0 -4px; } .ix__p { font: 900 18px/1 var(--cut); }
 .ix__b { padding: 0 0 16px; font-size: 16px; } .ix__b p { margin: 0 0 6px; } .ix__m { font-size: 14px; opacity: .82; } .ix__l { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; } .ix__l a, .foot__l a { font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 4px; }
 .bks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 12px; align-items: end; } .bks a { display: block; } .bks img { width: 100%; height: auto; display: block; filter: drop-shadow(0 2px 2px rgb(35 54 107 / .25)); transition: transform .2s; } .bks a:hover img { transform: translateY(-6px) rotate(-2deg); }
-.tps { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; } .car li { display: flex; gap: 14px; padding: 5px 0; } .car b { font: 900 18px/1.6 var(--cut); min-width: 84px; } .sts { margin: 0; } .sts div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; } .sts dd { margin: 0; font: 900 20px/1.5 var(--cut); }
+.tps { list-style: none; margin: 0; padding: 0; } .tps li { padding: 5px 0; line-height: 1.5; } .tps b { display: block; } .tps span { font-size: 15px; } .car li { display: flex; gap: 14px; padding: 5px 0; } .car b { font: 900 18px/1.6 var(--cut); min-width: 84px; } .sts { margin: 0; } .sts div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; } .sts dd { margin: 0; font: 900 20px/1.5 var(--cut); }
 .ix__b img { width: 100%; max-width: 460px; height: auto; object-fit: cover; display: block; margin: 4px 0 12px; clip-path: polygon(0 1%, 99.4% 0, 100% 98.6%, .6% 100%); } .colo { margin: 54px 0 0; font: 900 20px/1.7 var(--cut); }
 .foot { margin-top: 26px; font-size: 15px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 30px; align-items: center; } .foot p { margin: 0; } .foot__l { display: flex; flex-wrap: wrap; gap: 0 22px; }
 
@@ -100,18 +100,19 @@ html:not(.is-live) .only-live, html:not(.is-live) .pull { visibility: hidden; }
 /* 小さなスマホ：文字を詰めて、本の場所をあける */
 @media (max-aspect-ratio: 21/20) and (max-height: 720px) {
   .txt { margin-bottom: 14px; } .h1 { font-size: 42px; } .h2 { font-size: 31px; } .lead { margin-top: 6px; font-size: 15px; line-height: 1.6; } .btn { min-height: 46px; padding: 8px 20px; font-size: 17px; } .btn--big, .btn--line { font-size: 21px; min-height: 54px; padding: 8px 26px; margin-top: 12px; } .row { margin-top: 10px; gap: 6px 16px; }
-  .pull { margin-top: 8px; font-size: 15px; } .nums { gap: 6px 16px; margin-top: 10px; } .nums dd { font-size: 27px; } .nums small { font-size: 14px; } .nums dt { font-size: 12px; } .card { padding: 9px 16px 5px; } .card h3 { font-size: 20px; } .card p { font-size: 15px; line-height: 1.55; }
+  .pull { margin-top: 8px; font-size: 15px; } .nums { gap: 6px 16px; margin-top: 10px; } .nums dd { font-size: 27px; } .nums small { font-size: 14px; } .nums dt { font-size: 12px; } .card { padding: 9px 16px 5px; } .card h3 { font-size: 20px; } .card p { font-size: 15px; line-height: 1.55; } .sp--make .card p:not(.tag) { min-height: 2lh; }
 }
 /* スマホを横にした時：文字は左、本は右 */
 @media (min-aspect-ratio: 3/2) and (max-height: 519px) {
   .txt { left: max(20px, env(safe-area-inset-left)); width: 41vw; top: calc(50% + 14px); } .still { left: calc(max(20px, env(safe-area-inset-left)) + 41vw + 4px); right: 8px; top: 10px; bottom: 8px; } .h1 { font-size: min(7vw, 15vh); } .h2 { font-size: min(5vw, 11vh); } .who { display: none; } .lead { margin-top: 6px; font-size: 14px; line-height: 1.6; } .row { margin-top: 8px; gap: 6px 14px; }
   .btn { min-height: 44px; padding: 6px 18px; font-size: 16px; } .btn--big, .btn--line { font-size: 19px; min-height: 48px; margin-top: 10px; padding: 6px 24px; } .lnk { font-size: 14px; } .nums { margin-top: 8px; gap: 4px clamp(8px, 2vw, 18px); flex-wrap: nowrap; } .nums div { white-space: nowrap; } .nums dd { font-size: min(25px, 3.3vw); } .nums small { font-size: 13px; } .nums dt { font-size: 12px; }
-  .chips { margin-top: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .chips button { flex: none; font-size: 14px; } .card { margin-top: 8px; padding: 8px 16px 4px; } .card h3 { font-size: 19px; } .card p { font-size: 14px; line-height: 1.55; } .pull { margin-top: 6px; font-size: 14px; } .bar { padding-block: 4px; }
+  .chips { margin-top: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .chips button { flex: none; font-size: 14px; } .card { margin-top: 8px; padding: 8px 16px 4px; } .card h3 { font-size: 19px; } .card p { font-size: 14px; line-height: 1.55; } .pull { margin-top: 6px; font-size: 14px; } .bar { padding-block: 4px; } .sp--make .card { padding-right: 118px; } .sp--make .next { position: absolute; right: 12px; top: 50%; translate: 0 -50%; margin: 0; }
   .toc { top: 54px; right: 10px; transform: none; display: none; } .toc.is-open { display: block; } .toc.is-open ol { grid-template-columns: 1fr 1fr; } .toc a { min-height: 44px; }
 }
+@media (min-aspect-ratio: 3/2) and (max-height: 519px) and (max-width: 780px) { .sp--make .card { padding: 4px 14px; } .sp--make .card .tag { line-height: 44px; } .sp--make .next { top: 5px; right: 10px; translate: none; padding: 4px 16px; } .sp--make .card h3 { font-size: 17px; } .sp--make .card p:not(.tag) { margin: 0; font-size: 13.5px; line-height: 1.5; min-height: 2lh; } }
 @media (max-aspect-ratio: 21/20) and (min-width: 700px) { .chips { flex-wrap: wrap; margin-inline: 0; padding: 0; } }
 /* 背の低いパソコンの窓：文字を詰める */
-@media (min-width: 900px) and (min-aspect-ratio: 21/20) and (min-height: 520px) and (max-height: 700px) { .txt { top: calc(50% + 14px); } .h2 { font-size: clamp(32px, 3.7vw, 48px); } .lead { margin-top: 12px; } .chips { margin-top: 10px; gap: 5px; } .chips button { min-height: 44px; padding: 3px 11px; font-size: 14px; } .card { margin-top: 12px; padding: 12px 18px 8px; } }
+@media (min-width: 900px) and (min-aspect-ratio: 21/20) and (min-height: 520px) and (max-height: 700px) { .txt { top: calc(50% + 14px); } .h2 { font-size: clamp(32px, 3.7vw, 48px); } .lead { margin-top: 12px; } .chips { margin-top: 10px; gap: 5px; } .chips button { min-height: 44px; padding: 3px 11px; font-size: 14px; } .card { margin-top: 12px; padding: 12px 18px 8px; } .sp--make .card h3 { font-size: 20px; } .sp--make .card p:not(.tag) { font-size: 15px; min-height: 2lh; } }
 @media (max-width: 899px) { .idx__g { grid-template-columns: 1fr; gap: 6px; } }
 @media (min-width: 900px) and (min-aspect-ratio: 21/20) and (min-height: 520px) { .bar__b[aria-controls] { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } .sp, .sp--letter { height: 100svh; } }

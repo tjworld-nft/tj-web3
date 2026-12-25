@@ -90,7 +90,7 @@ export default function BookSite({ children }: { children?: ReactNode }) {
                 const [{ Book: B }, { makeSpec }] = await Promise.all([import("./engine/book"), import("./spec")]);
                 await Promise.race([document.fonts.load('900 40px "TJ Kirigami"', "とびだすTJ海紙"), new Promise((r) => setTimeout(r, 2500))]);
                 if (off || !cv.current) return;
-                b = new B(cv.current, makeSpec(TOPICS), { small: innerWidth < 900 }); book.current = b; (window as unknown as { __book: Book }).__book = b;
+                b = new B(cv.current, makeSpec(TOPICS.map((t) => t.title)), { small: innerWidth < 900 }); book.current = b; (window as unknown as { __book: Book }).__book = b;
                 b.set("spin", 0, true); layout(); const p0 = at(); b.go(p0, true); await b.warm(); if (off) return; b.start();
                 // 静止画と同じ場所に置いて、影まで描けてから入れかえる
                 const i0 = Math.round(p0); if (Math.abs(p0 - i0) < 0.01 && b.lays) { b.lays[i0] = { ...same[i0] }; b.wait = true; b.poke(); }
@@ -207,7 +207,7 @@ export default function BookSite({ children }: { children?: ReactNode }) {
                 {sp(7, "make", <>
                     <h2 className="h2"><span>いっしょに、</span><span>つくる。</span></h2>
                     <p className="lead">{ph("AIの講座と、｜つくる仕事。")}</p>
-                    <div className="card" aria-live="polite"><p className="tag">教えられること {sel.topic + 1}／{TOPICS.length}</p><h3>{TOPICS[sel.topic]}</h3><button type="button" className="next" onClick={() => turnWheel()}>まわす</button></div>
+                    <div className="card" aria-live="polite"><p className="tag">教えられること {sel.topic + 1}／{TOPICS.length}</p><h3>{TOPICS[sel.topic].title}</h3><p>{ph(TOPICS[sel.topic].can)}</p><button type="button" className="next" onClick={() => turnWheel()}>まわす</button></div>
                     <div className="row"><Ext href={LINKS.aquabit}>AquaBit LAB</Ext></div>
                 </>)}
                 {sp(8, "letter", <>

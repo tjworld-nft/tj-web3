@@ -6,7 +6,9 @@
  *   - アルバム3枚・魚歌19曲 … tj-music.com・各配信サービス
  *   - まんが24話 … miura-diving.com/manga/
  *   - 著書12冊 … 下の books の件数
- *   - LINEスタンプ・絵文字47セット … LINE STORE の作者ページの件数（2026-09-27確認）
+ *   - LINEスタンプ・絵文字47セット … LINE STORE の作者ページの件数（2026-12-25確認）
+ *   - 東京湾の動画 27万回 … Facebook の表示の記録（aquabit-lab.com/lab にも同じ数字）
+ *   2026-12-25：アプリ8本は App Store の公開中を、まんが24話・スタンプ47は本番のページで確認ずみ
  */
 
 export const SITE_URL = "https://www.tj-web3.com";
@@ -39,6 +41,8 @@ export const LINKS = {
     pvFilm: "https://miura-diving.com/#film",
     instructor: "https://miura-diving.com/instructor/",
     seaLife: "https://miura-diving.com/sea-life/",
+    lab: "https://aquabit-lab.com/lab",
+    kaisuken: "https://miura-diving.com/kaisuken/",
 } as const;
 
 /** プロフィールの数字（盛らない・作らない） */
@@ -63,7 +67,7 @@ export const CAREER = [
     { year: "2001", title: "PADIコースディレクター", note: "インストラクターを育てる立場へ", depth: 0.34 },
     { year: "2010年代", title: "三浦の海をホームに", note: "城ヶ島・宮川湾", depth: 0.46 },
     { year: "2020年代", title: "AIでつくり、AIを教える", note: "ウェビナー・AquaBit LAB", depth: 0.7 },
-    { year: "2026", title: "アプリ・アルバム・まんが", note: "いま、いちばん深い所", depth: 0.94 },
+    { year: "2026", title: "アプリ・歌・まんが・動画・自動化", note: "いま、いちばん深い所", depth: 0.94 },
 ] as const;
 
 export type Work = {
@@ -203,6 +207,34 @@ export const FUSION_WORKS: Work[] = [
         buddy: ["気象庁オープンデータ", "Remotion", "GLSL"],
         depth: "45m",
     },
+    {
+        id: "map-films",
+        title: "地図で見る、海のショート動画",
+        kind: "Short Film / Data",
+        date: "2026.10 –",
+        body: "「東京湾の水を、ぜんぶ抜いたら？」「富士山が見える町を、ぜんぶ光らせたら。」── 国土地理院などの本物のデータを、3Dで動く約30秒に。東京湾の回は、Facebookで27万回見られた（2026年12月時点）。作り方も公開している。",
+        image: "/works/map-films-2026-12.webp",
+        imageAlt: "縦の短い動画の一場面が4つ。富士山が見える町、6,000年前の海、横から切った三浦半島、海からの距離で色をぬった関東",
+        ratio: "1200 / 467",
+        href: LINKS.lab,
+        linkLabel: "作り方を見る",
+        buddy: ["Blender", "国土地理院のデータ", "音声合成AI", "Claude Code"],
+        depth: "46m",
+    },
+    {
+        id: "kaisuken",
+        title: "海の回数券",
+        kind: "Web App",
+        date: "2026.12",
+        body: "残りの回数が、スマホで見えるダイビングの回数券。カードで買うと、発行の案内がメールで届く。お店もスマホで、使った回数を記録。手書きの台帳がいらない形にした。",
+        image: "/works/kaisuken-2026-12.webp",
+        imageAlt: "青い海の中で、黄色い回数券を3枚かかげるクララ",
+        ratio: "1200 / 630",
+        href: LINKS.kaisuken,
+        linkLabel: "回数券の案内を見る",
+        buddy: ["Codex", "Claude Code", "Stripe"],
+        depth: "47m",
+    },
 ];
 
 /** 言葉の海（AI）で作ってきたもの */
@@ -296,9 +328,9 @@ export const AI_WORKS: Work[] = [
         title: "TJ Music",
         kind: "AI Music / 3 Albums",
         date: "2025 –",
-        body: "Dive Drive Collection、Certification Symphony、そして魚歌。ダイバーの気分とCカードの思い出と海の生き物を、AIと一緒に曲にしてきた。",
-        image: "/works/tj-music-site.webp",
-        imageAlt: "TJ Music のWebサイト。アルバム「魚歌」",
+        body: "Dive Drive Collection、Certification Symphony、そして魚歌。海の気分を、AIと一緒に曲にしてきた。公式サイトは、針を落とすと、レコードの上のねんどの人形が曲に合わせておどりだす。魚歌の全19曲を試聴できる。",
+        image: "/works/tj-music-site-2026-12.webp",
+        imageAlt: "TJ Music のWebサイト。赤いレコードの上で、ねんどのTJと青い魚がならんで回っている",
         href: LINKS.music,
         linkLabel: "tj-music.com",
         buddy: ["Suno", "WebGL2"],
@@ -326,30 +358,42 @@ export const AI_WORKS: Work[] = [
         title: "AIエージェントと働く",
         kind: "Operations",
         date: "2026 –",
-        body: "Discordに常駐するAIエージェント、ブログ・動画・SNSを手伝うAIの“スタッフ”。小さな海のお店を、AIのチームと一緒に回している。",
+        body: "決まった時間になると、AIが動画を作り、別のAIが見直し、投稿を予約して、結果を知らせてくる。サイトの点検も、数字の記録も。人が決める所と、AIが回す所を分けて、小さな海のお店を、AIのチームと一緒に回している。",
         image: "/works/ai-agent.webp",
         imageAlt: "AIエージェントを表すイラスト",
         href: LINKS.aquabit,
         linkLabel: "相談する",
         buddy: ["OpenClaw", "Claude Code", "Codex"],
         depth: "380m",
+        extra: [{ label: "しくみを見る", href: LINKS.lab }],
     },
 ];
 
-/** 教えられること（ウェビナー・講座のテーマ） */
+/**
+ * 教えられること（ウェビナー・講座のテーマ）。上から順に「まわす盤」と「さくいん」に出る。
+ * can は、教えられる中身の一言。｜は折ってよい所（表示されない）。吉田さんが実際にやった事だけを書く。
+ * 2026-12-25：吉田さんの言葉（アプリ・ショート動画・自動化）と Codex の見立てで見直し。
+ *   「ChatGPTs・Gems」は、OpenAI のカスタムGPTが 2026-12-11 に終わり、Gems もスキルへ移るので「AIスキルの作り方」に。
+ * 増やしたら：書体に無い字を tools/cut-chars.txt に足す／make の静止画を撮り直す／public/llms.txt も直す
+ */
 export const TOPICS = [
-    "Claude Code 入門",
-    "Codex 入門",
-    "Vibe Coding 入門",
-    "Antigravity 入門",
-    "AIでHP・LPを作る",
-    "AIで音楽を作る",
-    "AIで漫画を作る",
-    "AIで絵本を作る",
-    "AIでLINEスタンプを作る",
-    "ChatGPTs・Gems を作る",
-    "NFT名刺を作る",
-    "AI初心者のための一歩目",
+    { title: "AIでアプリを作る", can: "考える所から、｜App Store に｜出すまで。" },
+    { title: "AIショート動画の作り方", can: "題、3D、AIの声、｜字幕、予約投稿まで。" },
+    { title: "自動化システムの組み方", can: "お店のくり返しの仕事を、｜AIが回すしくみに。" },
+    { title: "AIスキルの作り方", can: "いつもの仕事のやり方を、｜AIに覚えてもらう。" },
+    { title: "AIチームの組み方", can: "作る係と、確かめる係に、｜分けて働いてもらう。" },
+    { title: "AIで3D映像を作る", can: "Blender と地図のデータで、｜動く絵に。" },
+    { title: "Claude Code 入門", can: "日本語で頼んで、｜作ってもらう。" },
+    { title: "Codex 入門", can: "作る、見直す、調べる。｜もう1人の相棒に。" },
+    { title: "Vibe Coding 入門", can: "作りたい物を、｜言葉で伝えて形に。" },
+    { title: "Antigravity 入門", can: "Google の道具で、｜アプリやサイトを作る。" },
+    { title: "AIでHP・LPを作る", can: "見た目から、｜申し込みの入口まで。" },
+    { title: "AIで音楽を作る", can: "歌詞から、｜配信するまで。" },
+    { title: "AIで漫画を作る", can: "話と絵から、｜動画版まで。" },
+    { title: "AIで絵本を作る", can: "お話から、｜Kindle で出すまで。" },
+    { title: "AIでLINEスタンプを作る", can: "せりふ選びから、｜申請まで。" },
+    { title: "NFT名刺を作る", can: "NFTを、｜名刺のかわりに。" },
+    { title: "AI初心者のための一歩目", can: "何から始めるかを、｜いっしょに決める。" },
 ] as const;
 
 /** 言葉の海を漂うことば（背景の発光プランクトンになる） */

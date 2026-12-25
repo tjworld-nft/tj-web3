@@ -19,7 +19,7 @@ export const BOOK_ORDER = ["start-diving", "self-diving", "snorkel", "senior-div
 export const ALBUMS = ["ddc", "cs", "uo"] as const;
 
 const FONT = '"TJ Kirigami","Hiragino Kaku Gothic StdN","Hiragino Sans",sans-serif';
-export const V = "?v=2026122402"; // 絵の中身を変えたら上げる
+export const V = "?v=2026122501"; // 絵の中身を変えたら上げる
 const url = (n: string): Tex => ({ url: `/book/${n}.webp${V}` });
 const hOf = (n: string, w: number) => w / (ASP[n] || 1);
 const PA: Record<string, number> = { plApp: 620 / 110, plNow: 3 };
