@@ -1,12 +1,12 @@
 # tools
 
-## 見出しの書体（`public/fonts/tj-kirigami-v1.woff2`）
+## 見出しの書体（`public/fonts/tj-kirigami-v2.woff2`）
 
 Zen Kaku Gothic New Black（SIL OFL）の角を、はさみで切ったように作りかえた「TJ Kirigami」。使う字だけ入っている。
 
 1. `cut-chars.txt` に、足したい字を書く
 2. `python3 tools/cut-font.py <ZenKakuGothicNew-Black.ttf>`
-3. 公開ずみの書体を変える時は、名前の `v1` を上げる（`app/globals.css`・`app/layout.tsx`）
+3. 公開ずみの書体を変える時は、名前の `v2` を上げる（`app/globals.css`・`app/layout.tsx`）
 
 ## 静止画（`public/book/still-番号-l・p.webp / .avif`）
 

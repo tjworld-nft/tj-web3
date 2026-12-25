@@ -5,7 +5,7 @@ from PIL import Image,ImageDraw,ImageFont
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/' if os.path.basename(os.path.dirname(os.path.abspath(__file__)))=='tools' else os.path.expanduser('~/Developer/tj-web3-20261224/')
 O=sys.argv[1] if len(sys.argv)>1 else R+'app/'
 os.makedirs(R+'.stills',exist_ok=True);T=R+'.stills/kiri.ttf'
-f=TTFont(R+'public/fonts/tj-kirigami-v1.woff2');f.flavor=None;f.save(T)
+f=TTFont(R+'public/fonts/tj-kirigami-v2.woff2');f.flavor=None;f.save(T)
 RED=(255,90,95);NAVY=(31,45,107);TEAL=(70,206,200);SKY=(47,176,196);YEL=(255,212,94);WH=(255,255,255)
 def icon(n,flat=False,small=False):
     k=4;S=n*k;m=Image.new('L',(S,S),0);ImageDraw.Draw(m).rounded_rectangle([0,0,S-1,S-1],0 if flat else int(S*.21),fill=255)
