@@ -24,7 +24,7 @@ export default function Index() {
                     <div><h3>つくった物</h3><ul>{all.map((w) => <Row key={w.id} w={w} />)}</ul></div>
                     <div>
                         <h3>本</h3><ul className="bks">{BOOKS.map((b) => <li key={b.link}><A href={b.link}><img src={`/book/bk-${b.image.split("/").pop()!.replace(".png", "")}.webp`} alt={b.title} loading="lazy" width="120" height="180" /></A></li>)}</ul>
-                        <h3>教えられること</h3>{TOPIC_GROUPS.map((g) => <details className="tpg" key={g.id} open={g.id === "first"}><summary><span className="ix__t">{g.label}</span><span className="ix__d" aria-hidden="true" /><span className="ix__p">{g.topics.length}</span></summary><ul className="tps">{g.topics.map((t) => <li key={t.title}><b>{t.title}</b><span>{t.can.replace(/｜/g, "")}</span></li>)}</ul></details>)}
+                        <h3>教えられること</h3>{TOPIC_GROUPS.map((g) => <details className="tpg" id={`tp-${g.id}`} key={g.id} open={g.id === "first"}><summary><span className="ix__t">{g.label}</span><span className="ix__d" aria-hidden="true" /><span className="ix__p">{g.topics.length}</span></summary><ul className="tps">{g.topics.map((t) => <li key={t.title}><b>{t.title}</b><span>{t.can.replace(/｜/g, "")}</span></li>)}</ul></details>)}
                     </div>
                     <div>
                         <h3>これまで</h3><ol className="car">{CAREER.map((c) => <li key={c.year}><b>{c.year}</b>{c.title}</li>)}</ol>

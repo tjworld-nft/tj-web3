@@ -211,8 +211,8 @@ export default function BookSite({ children }: { children?: ReactNode }) {
                     <h2 className="h2"><span>いっしょに、</span><span>つくる。</span></h2>
                     <p className="lead">{ph("海でも、AIでも、｜はじめての人に教えてきました。")}</p>
                     <div className="chips" role="group" aria-label="だれ向けかをえらぶ">{TOPIC_GROUPS.map((g, i) => (<button key={g.id} type="button" aria-pressed={sel.group === i} onClick={() => pickGroup(i)}>{g.label}</button>))}</div>
-                    <div className="card" aria-live="polite"><p className="tag">教えられること {sel.topic + 1}／{topics.length}</p><h3>{topics[sel.topic].title}</h3><p>{ph(topics[sel.topic].can)}</p><button type="button" className="next" onClick={() => turnWheel()}>まわす</button></div>
-                    <div className="row">{TOPIC_GROUPS[sel.group].id === "work" ? <Ext href={LINKS.aiService}>AI導入の相談</Ext> : <Ext href={LINKS.aquabit}>AquaBit LAB</Ext>}</div>
+                    <div className="card" aria-live="polite"><p className="tag">{TOPIC_GROUPS[sel.group].id === "work" ? "教えること・作ること" : "教えられること"} {sel.topic + 1}／{topics.length}</p><h3>{topics[sel.topic].title}</h3><p>{ph(topics[sel.topic].can)}</p><div className="act"><button type="button" className="next" onClick={() => turnWheel()}>まわす</button><a className="lnk" href={`#tp-${TOPIC_GROUPS[sel.group].id}`} onClick={() => document.getElementById(`tp-${TOPIC_GROUPS[sel.group].id}`)?.setAttribute("open", "")}>ぜんぶ見る</a></div></div>
+                    <div className="row">{TOPIC_GROUPS[sel.group].id === "work" ? <Ext href={LINKS.aiService}>AI導入の相談</Ext> : <Ext href={LINKS.contact}>習いたい方はこちら</Ext>}</div>
                 </>)}
                 {sp(8, "letter", <>
                     <h2 className="h2"><span>お手紙、</span><span>待ってます。</span></h2>

@@ -54,13 +54,13 @@ const ruler: Tex = { w: 90, h: 640, paint: (c, w, h) => { c.fillStyle = "#FFF6E3
 const plate = (t: string, bg: string, fg = "#fff", w = 420, h = 110, fs = 56): Tex => ({ w, h, paint: (c) => { c.fillStyle = bg; c.beginPath(); c.roundRect(3, 3, w - 6, h - 6, 20); c.fill(); c.fillStyle = fg; c.font = `900 ${fs}px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(t, w / 2, h / 2 + 4); } });
 const record = (label: string, a: string): Tex => ({ w: 420, h: 420, paint: (c) => { c.fillStyle = "#23366B"; c.beginPath(); c.arc(210, 210, 206, 0, 7); c.fill(); c.strokeStyle = "rgba(255,255,255,.16)"; c.lineWidth = 2; for (let r = 92; r < 200; r += 11) { c.beginPath(); c.arc(210, 210, r, 0, 7); c.stroke(); } c.fillStyle = a; c.beginPath(); c.arc(210, 210, 78, 0, 7); c.fill(); c.fillStyle = "#23366B"; c.font = `900 34px ${FONT}`; c.textAlign = "center"; c.fillText(label, 210, 182); c.fillStyle = "#FFF6E3"; c.beginPath(); c.arc(210, 210, 12, 0, 7); c.fill(); c.beginPath(); c.moveTo(210, 210); c.fillStyle = "rgba(255,255,255,.14)"; c.arc(210, 210, 200, -0.5, -0.15); c.fill(); c.beginPath(); c.moveTo(210, 210); c.arc(210, 210, 200, 2.64, 2.99); c.fill(); } });
 /** 盤の題を2行に分ける：助詞のあとで、長さがそろう所 */
-const two = (t: string): string[] => { let b = 0, m = t.length; for (let i = 2; i < t.length - 1; i++) { if (!"のをにとで、・は".includes(t[i - 1]) || "はのをにとでも、・".includes(t[i]) || /[A-Z]・$/.test(t.slice(0, i))) continue; const k = Math.max(i, t.length - i); if (k < m) { m = k; b = i; } } return b && t.length > 8 ? [t.slice(0, b), t.slice(b)] : [t]; };
+const two = (t: string): string[] => { let b = 0, m = t.length; for (let i = 2; i < t.length - 1; i++) { if (!"のをにとでな、・は".includes(t[i - 1]) || "はのをにとでも、・".includes(t[i]) || /[A-Z]・$/.test(t.slice(0, i))) continue; const k = Math.max(i, t.length - i); if (k < m) { m = k; b = i; } } return b && t.length > 8 ? [t.slice(0, b), t.slice(b)] : [t]; };
 /** テーマの回転盤。10こまでは、2行で大きく書く */
 export const wheel = (topics: readonly string[]): Tex => ({
     w: 1000, h: 1000, paint: (c) => {
-        const n = topics.length, K = ["#FF5A5F", "#FFC93C", "#45C4C0", "#FF9EB5", "#57B66A", "#8ED3F0"], d = Math.PI / n, big = n < 11;
+        const n = topics.length, K = ["#FF5A5F", "#FFC93C", "#45C4C0", "#FF9EB5", "#57B66A", "#8ED3F0"], d = Math.PI / n, big = n < 13;
         topics.forEach((t, i) => {
-            const a = i * d * 2 - Math.PI / 2, L = big ? two(t) : [t], max = big ? 316 : 336, base = big ? (n < 7 ? 58 : 48) : 34;
+            const a = i * d * 2 - Math.PI / 2, L = big ? two(t) : [t], max = big ? 316 : 336, base = big ? (n < 8 ? 56 : n < 10 ? 48 : 40) : 34;
             c.fillStyle = i === n - 1 ? "#FFA25B" : K[i % 6]; c.beginPath(); c.moveTo(500, 500); c.arc(500, 500, 492, a - d, a + d); c.fill();
             c.save(); c.translate(500, 500); c.rotate(a); c.fillStyle = "#23366B"; c.font = `900 ${base}px ${FONT}`;
             const fs = Math.min(base, (base * max) / Math.max(...L.map((x) => c.measureText(x).width))); c.font = `900 ${fs}px ${FONT}`; c.textAlign = big ? "center" : "right"; c.textBaseline = "middle";
